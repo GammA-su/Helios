@@ -1,0 +1,7 @@
+[project]
+name = "helios"
+version = "0.1.0"
+description = "Helios toy implementation"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []

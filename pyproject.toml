@@ -4,4 +4,7 @@ version = "0.1.0"
 description = "Helios toy implementation"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+  "cryptography>=42.0.0",
+  "pytest>=7.4",
+]

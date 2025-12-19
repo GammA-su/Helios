@@ -1,0 +1,6 @@
+{"case":"missing_cert","evidence_hash":"172f992a15424d7a84d6882080854311250cab6b78df5dacf26d72cca1c2776a"}
+{"case":"one_signature","evidence_hash":"8f953210fcd68f464fcdf155b3ce2e02a3a048b542410473a39c241efbf504ff"}
+{"case":"wrong_model_hash","evidence_hash":"3cafaf0b948fc8c5452d08348d4a8301508df5cdef6df30e808583634447a57d"}
+{"case":"wrong_pins_digest","evidence_hash":"e461e044a32b9708c3b03c7d4790d13dc4971f009522f66a5abefa9bed4942e3"}
+{"case":"cert_not_in_registry","evidence_hash":"9022dc1607df44a3ba317c730acea7b49789f42aafbde19bb0285d382aa1059b"}
+{"case":"broken_registry_chain","evidence_hash":"9c607a42e9cfbbf29022a79d9b4c4b9384d681491120ba38219f38fb49114821"}

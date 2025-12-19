@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 222, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 217, in main
+    verify_or_die(args.cert, args.pins, args.expected, args.hardware_attest, args.registry)
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 188, in verify_or_die
+    _verify_cert_matches_expected(cert, expected, pins)
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 166, in _verify_cert_matches_expected
+    governance.fail_closed(f"cert field mismatch: {key}")
+  File "/home/alpahos/8to/helios/Helios/src/governance.py", line 22, in fail_closed
+    raise GovernanceError(message)
+governance.GovernanceError: cert field mismatch: pins_hash

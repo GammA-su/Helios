@@ -1,0 +1,29 @@
+Traceback (most recent call last):
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 19, in _load_json
+    return json.loads(Path(path).read_bytes())
+                      ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/pathlib/_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "/usr/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/alpahos/8to/helios/Helios/out/bypass_proofs/fixtures/missing_cert.json'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 222, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 217, in main
+    verify_or_die(args.cert, args.pins, args.expected, args.hardware_attest, args.registry)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 186, in verify_or_die
+    cert = _load_json(cert_path, "cert")
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 21, in _load_json
+    governance.fail_closed(f"missing {label} file: {path}")
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/alpahos/8to/helios/Helios/src/governance.py", line 22, in fail_closed
+    raise GovernanceError(message)
+governance.GovernanceError: missing cert file: /home/alpahos/8to/helios/Helios/out/bypass_proofs/fixtures/missing_cert.json

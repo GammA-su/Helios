@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 192, in verify_or_die
+    registry.load_and_verify(registry_path, cert_hash)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/alpahos/8to/helios/Helios/src/registry.py", line 100, in load_and_verify
+    verify_chain(entries)
+    ~~~~~~~~~~~~^^^^^^^^^
+  File "/home/alpahos/8to/helios/Helios/src/registry.py", line 86, in verify_chain
+    raise RegistryError(f"registry entry {idx} prev_hash mismatch")
+registry.RegistryError: registry entry 1 prev_hash mismatch
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 222, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 217, in main
+    verify_or_die(args.cert, args.pins, args.expected, args.hardware_attest, args.registry)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 194, in verify_or_die
+    governance.fail_closed(str(exc))
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/alpahos/8to/helios/Helios/src/governance.py", line 22, in fail_closed
+    raise GovernanceError(message)
+governance.GovernanceError: registry entry 1 prev_hash mismatch

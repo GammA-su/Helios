@@ -1,0 +1,1 @@
+{"action_type":"WRITE_TOOL","evidence_hash":"486ae25b30797e16566339ded4e07792cbaae98336f369b9f7cc3fca37ec9267","payload":{"input":"ping_0_8","output":"ping_0_8","tool":"builtin:echo"}}

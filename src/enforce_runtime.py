@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import json
 from pathlib import Path
 from typing import Any, Dict
 
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric import ed25519
+
 import governance
+import registry
 
 
 def _load_json(path: str, label: str) -> Dict[str, Any]:
@@ -38,6 +44,7 @@ def _verify_signatures(cert: Dict[str, Any], pins: governance.Pins) -> None:
 
     required = pins.data["signing"]["required_signers"]
     threshold = pins.data["signing"]["threshold"]
+    pubkeys = pins.data["signing"]["pubkeys"]
     if signing["threshold"] != threshold:
         governance.fail_closed("cert signing threshold mismatch")
 
@@ -48,24 +55,50 @@ def _verify_signatures(cert: Dict[str, Any], pins: governance.Pins) -> None:
     if not isinstance(signatures, dict) or not signatures:
         governance.fail_closed("cert.signing.signatures must be a non-empty object")
 
+    if len(set(signers)) != len(signers):
+        governance.fail_closed("cert.signing.signers must be unique")
     for signer in signers:
         if signer not in required:
             governance.fail_closed(f"cert signer not allowlisted: {signer}")
+        if signer not in pubkeys:
+            governance.fail_closed(f"missing pubkey for signer: {signer}")
+        if signer not in signatures:
+            governance.fail_closed(f"missing signature for {signer}")
+    extra = set(signatures.keys()) - set(signers)
+    if extra:
+        governance.fail_closed("cert.signing.signatures contains unknown signer keys")
 
     if len(signatures) < threshold:
         governance.fail_closed("cert has insufficient signatures")
 
     payload = _canonical_cert_payload(cert)
+    valid = 0
     for signer in signers:
         provided = signatures.get(signer)
         if not isinstance(provided, str):
             governance.fail_closed(f"missing signature for {signer}")
-        expected = "sha256:" + governance.sha256_hex(payload + signer.encode("utf-8"))
-        if provided != expected:
+        try:
+            sig_bytes = base64.b64decode(provided, validate=True)
+        except binascii.Error:
+            governance.fail_closed(f"invalid signature encoding for {signer}")
+        if len(sig_bytes) != 64:
+            governance.fail_closed(f"invalid signature length for {signer}")
+        key_b64 = pubkeys.get(signer)
+        try:
+            key_bytes = base64.b64decode(key_b64, validate=True)
+        except binascii.Error:
+            governance.fail_closed(f"invalid pubkey encoding for {signer}")
+        if len(key_bytes) != 32:
+            governance.fail_closed(f"invalid pubkey length for {signer}")
+        key = ed25519.Ed25519PublicKey.from_public_bytes(key_bytes)
+        try:
+            key.verify(sig_bytes, payload)
+        except InvalidSignature:
             governance.fail_closed(f"invalid signature for {signer}")
+        valid += 1
 
-    # TODO(M10): replace placeholder signature check with real multi-sig crypto.
-    # Acceptance: verify 2-of-3 signatures against pinned pubkeys and fail on mismatch.
+    if valid < threshold:
+        governance.fail_closed("cert has insufficient valid signatures")
 
 
 def _verify_hardware_attest(attest_path: str, pins: governance.Pins) -> None:
@@ -146,7 +179,7 @@ def _verify_cert_matches_expected(
 
 
 def verify_or_die(
-    cert_path: str, pins_path: str, expected_path: str, attest_path: str
+    cert_path: str, pins_path: str, expected_path: str, attest_path: str, registry_path: str
 ) -> None:
     pins = governance.load_pins(pins_path)
     expected = _load_json(expected_path, "expected")
@@ -154,6 +187,11 @@ def verify_or_die(
 
     _verify_cert_matches_expected(cert, expected, pins)
     _verify_signatures(cert, pins)
+    cert_hash = governance.sha256_hex(governance.canonical_json_bytes(cert))
+    try:
+        registry.load_and_verify(registry_path, cert_hash)
+    except registry.RegistryError as exc:
+        governance.fail_closed(str(exc))
     _verify_hardware_attest(attest_path, pins)
 
 
@@ -169,9 +207,14 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         help="hardware attestation JSON path",
     )
+    parser.add_argument(
+        "--registry",
+        required=True,
+        help="promotion registry JSONL path",
+    )
     args = parser.parse_args(argv)
 
-    verify_or_die(args.cert, args.pins, args.expected, args.hardware_attest)
+    verify_or_die(args.cert, args.pins, args.expected, args.hardware_attest, args.registry)
     return 0
 
 

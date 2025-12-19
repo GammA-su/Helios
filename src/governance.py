@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import base64
+import binascii
 import hashlib
 import json
 import re
@@ -9,6 +11,7 @@ from typing import Any, Dict, Iterable
 
 
 SHA256_PREFIX_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+GIT_COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 class GovernanceError(RuntimeError):
@@ -49,7 +52,7 @@ def load_pins(path: str) -> Pins:
 
 
 def verify_uv_lock_hash(pins: Pins, uv_lock_path: str) -> None:
-    expected = pins.data["deps"]["uv_lock_sha256"]
+    expected = pins.data["uv_lock_hash"]
     actual = "sha256:" + sha256_hex(Path(uv_lock_path).read_bytes())
     if actual != expected:
         fail_closed(
@@ -57,6 +60,9 @@ def verify_uv_lock_hash(pins: Pins, uv_lock_path: str) -> None:
                 expected=expected, actual=actual
             )
         )
+    legacy = pins.data.get("deps", {}).get("uv_lock_sha256")
+    if legacy is not None and legacy != expected:
+        fail_closed("pins.deps.uv_lock_sha256 must match pins.uv_lock_hash")
 
 
 def require_no_network(pins: Pins) -> None:
@@ -105,6 +111,7 @@ def _validate_pins(data: Dict[str, Any]) -> None:
         data,
         [
             "schema_version",
+            "uv_lock_hash",
             "deps",
             "git",
             "containers",
@@ -129,11 +136,14 @@ def _validate_pins(data: Dict[str, Any]) -> None:
     deps = data["deps"]
     _require_keys(deps, ["uv_lock_sha256"], context="pins.deps")
     _require_sha256_prefixed(deps["uv_lock_sha256"], "pins.deps.uv_lock_sha256")
+    _require_sha256_prefixed(data["uv_lock_hash"], "pins.uv_lock_hash")
 
     git = data["git"]
     _require_keys(git, ["repo", "commit"], context="pins.git")
     _require_non_empty_str(git["repo"], "pins.git.repo")
     _require_non_empty_str(git["commit"], "pins.git.commit")
+    if not GIT_COMMIT_RE.match(git["commit"]):
+        fail_closed("pins.git.commit must be a 40-char lowercase hex hash")
 
     containers = data["containers"]
     if not isinstance(containers, dict) or not containers:
@@ -174,7 +184,9 @@ def _validate_pins(data: Dict[str, Any]) -> None:
         fail_closed("pins.profiles.learning_h200.frameworks must be a non-empty list")
 
     signing = data["signing"]
-    _require_keys(signing, ["required_signers", "threshold"], context="pins.signing")
+    _require_keys(
+        signing, ["required_signers", "threshold", "pubkeys"], context="pins.signing"
+    )
     signers = signing["required_signers"]
     if not isinstance(signers, list) or not signers:
         fail_closed("pins.signing.required_signers must be a non-empty list")
@@ -185,6 +197,13 @@ def _validate_pins(data: Dict[str, Any]) -> None:
         fail_closed("pins.signing.threshold must be a positive int")
     if threshold > len(signers):
         fail_closed("pins.signing.threshold exceeds required_signers count")
+    pubkeys = signing["pubkeys"]
+    if not isinstance(pubkeys, dict) or not pubkeys:
+        fail_closed("pins.signing.pubkeys must be a non-empty object")
+    for signer in signers:
+        if signer not in pubkeys:
+            fail_closed(f"pins.signing.pubkeys missing key for signer: {signer}")
+        _require_ed25519_pubkey(pubkeys[signer], f"pins.signing.pubkeys.{signer}")
 
     far_budget = data["far_budget"]
     _require_keys(
@@ -215,3 +234,14 @@ def _require_non_empty_str(value: Any, context: str) -> None:
 def _require_number(value: Any, context: str) -> None:
     if not isinstance(value, (int, float)):
         fail_closed(f"{context} must be a number")
+
+
+def _require_ed25519_pubkey(value: Any, context: str) -> None:
+    if not isinstance(value, str) or not value:
+        fail_closed(f"{context} must be a non-empty string")
+    try:
+        decoded = base64.b64decode(value, validate=True)
+    except binascii.Error:
+        fail_closed(f"{context} must be base64")
+    if len(decoded) != 32:
+        fail_closed(f"{context} must decode to 32 bytes")

@@ -2,21 +2,23 @@
   "schema_version": "0",
   "created_utc": "1970-01-01T00:00:00Z",
   "note": "PLACEHOLDER. Update all pins before use.",
+  "uv_lock_hash": "sha256:bf9dc2f58c8a26534844ffa13d206b667307529e3079d4708335d3ddc376f272",
   "deps": {
-    "uv_lock_sha256": "sha256:2f8ad32c7d8b8b5430fc05cdf21e36ed2cade59680121206fb6320aa16287272"
+    "uv_lock_sha256": "sha256:bf9dc2f58c8a26534844ffa13d206b667307529e3079d4708335d3ddc376f272"
   },
   "git": {
     "repo": "TODO_REPO_URL",
-    "commit": "TODO_GIT_COMMIT"
+    "commit": "0000000000000000000000000000000000000000"
   },
   "containers": {
     "sandbox_b": {
-      "image": "ghcr.io/example/helios-sandbox",
-      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      "image": "docker.io/library/alpine",
+      "digest": "sha256:765942a4039992336de8dd5db680586e1a206607dd06170ff0a37267a9e01958"
     }
   },
   "allowlisted_tools": [
-    "builtin:echo"
+    "builtin:echo",
+    "container:echo"
   ],
   "network_egress": false,
   "profiles": {
@@ -46,7 +48,12 @@
       "signer2",
       "signer3"
     ],
-    "threshold": 2
+    "threshold": 2,
+    "pubkeys": {
+      "signer1": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w=",
+      "signer2": "gTl3Dqh9F19Wo1Rmw0x+zMuNipG07jeiXfYPW4/Js5Q=",
+      "signer3": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E="
+    }
   },
   "far_budget": {
     "max_far": 0.002,

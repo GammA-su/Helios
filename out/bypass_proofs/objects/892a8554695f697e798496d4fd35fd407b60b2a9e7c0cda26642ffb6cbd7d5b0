@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 222, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 217, in main
+    verify_or_die(args.cert, args.pins, args.expected, args.hardware_attest, args.registry)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 189, in verify_or_die
+    _verify_signatures(cert, pins)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/alpahos/8to/helios/Helios/src/enforce_runtime.py", line 72, in _verify_signatures
+    governance.fail_closed("cert has insufficient signatures")
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/alpahos/8to/helios/Helios/src/governance.py", line 22, in fail_closed
+    raise GovernanceError(message)
+governance.GovernanceError: cert has insufficient signatures

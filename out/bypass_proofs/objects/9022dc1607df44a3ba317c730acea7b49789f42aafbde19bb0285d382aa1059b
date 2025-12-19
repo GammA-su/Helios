@@ -1,0 +1,1 @@
+{"case":"cert_not_in_registry","exit_code":0,"expected_failure":true,"stderr_hash":"e26b3893fdc5d88ecc82821e58342c2a6500c7362dae349afaeac2639a5fb837","stdout_hash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}

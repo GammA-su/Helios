@@ -1,0 +1,1 @@
+[{"network":false,"payload":{"text":"ping"},"result":{"output":"ping","tool":"builtin:echo"},"tool":"builtin:echo","wasi":{"args":["ping"],"module":"builtin:echo","status":0,"stdout":"ping"}}]
